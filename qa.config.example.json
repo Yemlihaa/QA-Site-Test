@@ -1,0 +1,8 @@
+{
+  "environment": "live",
+  "sites": {
+    "old": { "label": "v4", "baseUrl": "https://eski-site.example", "profile": "profiles/v4-ornek.json", "products": { "simple": "/urun-a", "variant": "/urun-b", "campaign": "/urun-c" } },
+    "new": { "label": "OS2", "baseUrl": "https://yeni-site.example", "profile": "os2" }
+  },
+  "guestData": { "identity": "" }
+}

@@ -1,0 +1,65 @@
+{
+  "name": "tsoft-test-asistani",
+  "version": "0.3.4",
+  "description": "OS2 ve v5 mağazaları için akış testi ve v5 → OS2 geçiş kontrolü",
+  "type": "module",
+  "bin": {
+    "tsoft-qa": "cli/cli.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "check": "node cli/cli.js --help",
+    "build:ext": "node extension/build.mjs",
+    "start": "electron .",
+    "test:desktop": "node desktop/selftest.mjs",
+    "dist:win": "electron-builder --win nsis",
+    "pack:ext": "node extension/pack.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "T-Soft Test Asistanı",
+  "author": "T-Soft",
+  "main": "desktop/main.mjs",
+  "build": {
+    "appId": "tr.com.tsoft.testasistani",
+    "productName": "T-Soft Test Asistani",
+    "copyright": "T-Soft",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**/*",
+      "!desktop/selftest.mjs",
+      "core/**/*",
+      "package.json",
+      "!node_modules/playwright/**",
+      "!node_modules/playwright-core/**"
+    ],
+    "asar": true,
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "TSoft-Test-Asistani-Kurulum-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "T-Soft Test Asistanı",
+      "language": "1055",
+      "installerLanguages": [
+        "tr_TR"
+      ],
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

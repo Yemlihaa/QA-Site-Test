@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>T-Soft Test Asistanı</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <img src="../icon.png" alt="" width="28" height="28">
+  <div><b>T-Soft Test Asistanı</b><small id="ver"></small></div>
+  <nav>
+    <button class="tab active" data-tab="flow">Akış testi</button>
+    <button class="tab" data-tab="migrate">v5 → OS2 geçişi</button>
+    <button class="tab" data-tab="reports">Raporlar</button>
+  </nav>
+</header>
+<div class="wrap">
+<main>
+  <section id="flow" class="pane active">
+    <h2>Akış testi</h2>
+    <p class="mute">OS2 ve v5 mağazalarında üyelik, sepet, kupon ve sipariş adımlarını gerçek tarayıcıda dener. Platform otomatik tanınır.</p>
+    <div class="row">
+      <label><input type="radio" name="mode" value="single" checked> Tek site</label>
+      <label><input type="radio" name="mode" value="compare"> v5 → OS2 akış karşılaştırması</label>
+    </div>
+    <label class="f only-compare">Eski (v5) site adresi<input id="oldUrl" type="url" placeholder="https://eski-magaza.com"></label>
+    <label class="f"><span class="only-single">Site adresi (OS2 veya v5)</span><span class="only-compare">Yeni (OS2) site adresi</span><input id="newUrl" type="url" placeholder="https://magaza.com"></label>
+    <fieldset>
+      <legend>Akışlar</legend>
+      <div id="flows" class="grid"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Ekranlar</legend>
+      <div class="row"><label><input type="checkbox" name="vp" value="desktop" checked> Masaüstü</label><label><input type="checkbox" name="vp" value="mobile" checked> Mobil</label></div>
+    </fieldset>
+    <details>
+      <summary>Test ürünleri ve test verileri</summary>
+      <label class="row"><input id="autoProducts" type="checkbox" checked> Test ürünlerini otomatik bul</label>
+      <div id="productInputs" class="grid3">
+        <label class="f">Alt ürünsüz<input id="pSimple" placeholder="/urun-a"></label>
+        <label class="f">Alt ürünlü<input id="pVariant" placeholder="/urun-b"></label>
+        <label class="f">Kampanyalı<input id="pCampaign" placeholder="/urun-c"></label>
+      </div>
+      <div class="grid3">
+        <label class="f">Test üyesi e-posta<input id="email" type="email" autocomplete="off"></label>
+        <label class="f">Test üyesi şifre<input id="password" type="password" autocomplete="off"></label>
+        <label class="f">Test kupon kodu<input id="coupon" autocomplete="off"></label>
+      </div>
+      <label class="f">Test TC kimlik no (yalnızca test amaçlı verilen numara)<input id="identity" inputmode="numeric" maxlength="11" autocomplete="off"></label>
+      <small class="mute" id="encNote"></small>
+    </details>
+    <fieldset class="warn">
+      <legend>Güvenlik</legend>
+      <label class="row"><input id="testEnv" type="checkbox"> Bu site bir test ortamı (sipariş onayı ve kayıt gönderimi serbest)</label>
+      <p class="mute">İşaretli değilse site canlı kabul edilir: sipariş onaylanmaz, kayıt gönderilmez, şifre değiştirilmez, hesap değişiklikleri geri alınır.</p>
+      <label class="row"><input id="showWindow" type="checkbox"> Test penceresini göster</label>
+    </fieldset>
+    <div class="actions"><button id="startFlow" class="primary">Testi başlat</button></div>
+  </section>
+
+  <section id="migrate" class="pane">
+    <h2>v5 → OS2 geçişi</h2>
+    <p class="mute">Geçişten önce v5 sitesinin anlık görüntüsünü alın: tüm URL'ler, title, description, H1 ve canonical kaydedilir. Geçişten sonra yeni sitede her eski URL'nin açılıp açılmadığı, 301 ile doğru yere gidip gitmediği ve SEO alanlarındaki farklar raporlanır.</p>
+    <div class="card">
+      <h3>1. Anlık görüntü al (geçişten önce)</h3>
+      <div class="grid2">
+        <label class="f">v5 site adresi<input id="snapUrl" type="url" placeholder="https://magaza.com"></label>
+        <label class="f">En çok URL<input id="snapLimit" type="number" min="10" max="20000" value="1000"></label>
+      </div>
+      <div class="actions"><button id="takeSnap" class="primary">Anlık görüntü al</button></div>
+    </div>
+    <div class="card">
+      <h3>2. Yeni siteyle karşılaştır (geçişten sonra)</h3>
+      <label class="f">Anlık görüntü<select id="snapSel"></select></label>
+      <label class="f">Yeni (OS2) site adresi<input id="cmpUrl" type="url" placeholder="https://magaza.com"></label>
+      <div class="actions"><button id="compareSnap" class="primary">Karşılaştır</button><button id="delSnap">Görüntüyü sil</button></div>
+    </div>
+  </section>
+
+  <section id="reports" class="pane">
+    <h2>Raporlar</h2>
+    <div id="reportList"></div>
+  </section>
+</main>
+<aside>
+  <div class="status"><b id="phase">Hazır</b><button id="stop" hidden>Durdur</button></div>
+  <pre id="log"></pre>
+</aside>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

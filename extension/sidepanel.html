@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mağaza Test Asistanı</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header><h1>Mağaza Test Asistanı</h1><p>OS2 ve v5 mağazalarında üyelik, sepet, kupon ve sipariş adımlarını test eder. T-Soft altyapılı mağazalarla çalışır; T-Soft'un resmi ürünü değildir.</p></header>
+
+<section>
+  <div class="seg" role="radiogroup">
+    <label><input type="radio" name="mode" value="single" checked> Tek site</label>
+    <label><input type="radio" name="mode" value="compare"> v5 → OS2 karşılaştır</label>
+  </div>
+  <label class="f">Site adresi (OS2 veya v5)<input id="newUrl" type="url" placeholder="https://magaza.com"></label>
+  <button id="useTab" class="link" type="button">Açık sekmedeki siteyi kullan</button>
+  <div id="compareBox" hidden>
+    <label class="f">Eski (v5) site adresi<input id="oldUrl" type="url" placeholder="https://eski-magaza.com"></label>
+    <label class="f">Eski site test ürünleri (boş bırakılırsa otomatik)<input id="oldSimple" placeholder="Alt ürünsüz: /urun-a"><input id="oldVariant" placeholder="Alt ürünlü: /urun-b"><input id="oldCampaign" placeholder="Kampanyalı: /urun-c"></label>
+  </div>
+</section>
+
+<section>
+  <h2>Ne test edilsin?</h2>
+  <div id="flows" class="checks"></div>
+  <h2>Görünüm</h2>
+  <div class="checks"><label><input type="checkbox" name="vp" value="desktop" checked> Masaüstü</label><label><input type="checkbox" name="vp" value="mobile" checked> Mobil</label></div>
+</section>
+
+<details>
+  <summary>Test verileri</summary>
+  <label class="check"><input id="autoProducts" type="checkbox" checked> Test ürünlerini otomatik bul</label>
+  <div id="productBox" hidden>
+    <input id="simple" placeholder="Alt ürünsüz ürün: /urun-a">
+    <input id="variant" placeholder="Alt ürünlü ürün: /urun-b">
+    <input id="campaign" placeholder="Kampanyalı ürün: /urun-c">
+  </div>
+  <label class="f">Test üyesi e-posta<input id="email" type="email" autocomplete="off"></label>
+  <label class="f">Test üyesi şifre<input id="password" type="password" autocomplete="new-password"></label>
+  <small class="mute">Yalnızca test hesabı kullanın. Bilgiler bu tarayıcıda saklanır.</small>
+  <label class="f">Test kupon kodu<input id="coupon" autocomplete="off"></label>
+  <label class="f">Misafir siparişi için TC kimlik no (test)<input id="identity" autocomplete="off" inputmode="numeric"></label>
+</details>
+
+<details>
+  <summary>Ortam</summary>
+  <label class="check"><input id="isTest" type="checkbox"> Bu bir test ortamı (kayıt formu gönderilir)</label>
+  <small class="mute">Canlı sitelerde test her zaman sipariş onayından önce durur, kayıt formu gönderilmez.</small>
+</details>
+
+<div class="warn">Test ayrı bir pencerede çalışır. Test edilen sitedeki oturumunuz ve sepetiniz sıfırlanır.</div>
+<label class="check"><input id="ack" type="checkbox"> Anladım</label>
+
+<div class="actions"><button id="start" class="primary" type="button">Testi başlat</button><button id="stop" type="button" hidden>Durdur</button></div>
+<div id="phase" class="mute"></div>
+<pre id="log" aria-live="polite"></pre>
+<button id="openReport" class="link" type="button" hidden>Raporu aç</button>
+
+<section><h2>Son raporlar</h2><ul id="reports" class="reports"></ul></section>
+<script type="module" src="sidepanel.js"></script>
+</body>
+</html>
