@@ -1,0 +1,22 @@
+name: Windows kurulum dosyası
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx electron-builder --win nsis --publish never
+      - name: Release oluştur
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/TSoft-Test-Asistani-Kurulum-*.exe --verify-tag --title "T-Soft Test Asistanı $GITHUB_REF_NAME" --notes "Windows için: aşağıdaki .exe dosyasını indirip çalıştırın. Dosya imzasız olduğu için Windows uyarı gösterirse Ek bilgi > Yine de çalıştır deyin. Yönetici yetkisi gerekmez."

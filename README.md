@@ -2,6 +2,14 @@
 
 OS2 ve v5 mağazalarında üyelik, sepet, kupon/kampanya ve sipariş adımlarını otomatik test eder. v5 → OS2 geçişinde eski sitenin URL ve SEO anlık görüntüsünü alır, geçiş sonrası kaybolan URL'leri, yanlış yönlendirmeleri ve SEO farklarını raporlar.
 
+## İndir ve kur (Windows)
+
+**[Kurulum dosyasını indir](https://github.com/Yemlihaa/QA-Site-Test/releases/latest)**: açılan sayfada `TSoft-Test-Asistani-Kurulum-<sürüm>.exe` dosyasına tıklayın.
+
+1. İndirilen dosyayı çalıştırın.
+2. Dosya imzasız olduğu için Windows "bilinmeyen yayımcı" uyarısı gösterebilir: "Ek bilgi" → "Yine de çalıştır".
+3. Kurulumu tamamlayın. Yönetici yetkisi gerekmez; masaüstüne kısayol eklenir.
+
 Üç şekilde kullanılır, hepsi aynı test çekirdeğini çalıştırır:
 
 | | Kim için | Nasıl |
