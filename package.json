@@ -1,6 +1,6 @@
 {
   "name": "tsoft-test-asistani",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "OS2 ve v5 mağazaları için akış testi ve v5 → OS2 geçiş kontrolü",
   "type": "module",
   "bin": {

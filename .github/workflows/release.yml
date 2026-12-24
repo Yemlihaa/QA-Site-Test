@@ -1,12 +1,13 @@
-name: Windows kurulum dosyası
+name: Kurulum dosyaları
 on:
   push:
     tags: ['v*']
 permissions:
-  contents: write
+  contents: read
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -14,9 +15,89 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npx electron-builder --win nsis --publish never
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/TSoft-Test-Asistani-Kurulum-*.exe
+          if-no-files-found: error
+  mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx electron-builder --mac dmg --universal --publish never
+      - name: Dosyayı kontrol et
+        run: |
+          set -eo pipefail
+          hdiutil attach dist/*.dmg -mountpoint /tmp/dmg -nobrowse -quiet
+          cp -R "/tmp/dmg/T-Soft Test Asistani.app" /tmp/
+          APP="/tmp/T-Soft Test Asistani.app"
+          codesign --verify --deep --strict "$APP"
+          ARCHS=$(lipo -archs "$APP/Contents/MacOS/T-Soft Test Asistani")
+          [[ "$ARCHS" == *x86_64* && "$ARCHS" == *arm64* ]]
+          echo "::notice title=Mac dosyası::$ARCHS · en düşük macOS $(defaults read "$APP/Contents/Info" LSMinimumSystemVersion) · $(codesign -dv "$APP" 2>&1 | grep Signature)"
+      - name: Uygulamayı demo mağazada dene
+        env:
+          QA_APP: /tmp/T-Soft Test Asistani.app/Contents/MacOS/T-Soft Test Asistani
+          FLOWS: kayit,misafir
+          ONLY: flow
+        run: |
+          set -o pipefail
+          node desktop/selftest.mjs https://hd.tsoft.biz ekranlar 2>&1 | tee test.log
+          echo "::notice title=Mac testi::$(grep -E '^(Menü|desktop|mobile|Bitti)' test.log | paste -sd'~' - | sed 's/~/%0A/g')"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac
+          path: dist/TSoft-Test-Asistani-Mac-*.dmg
+          if-no-files-found: error
+  apple-islemci:
+    needs: mac
+    runs-on: macos-15
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: mac
+          path: dist
+      - name: Uygulamayı demo mağazada dene
+        env:
+          QA_APP: /tmp/T-Soft Test Asistani.app/Contents/MacOS/T-Soft Test Asistani
+          FLOWS: kayit,misafir
+          ONLY: flow
+        run: |
+          set -o pipefail
+          hdiutil attach dist/*.dmg -mountpoint /tmp/dmg -nobrowse -quiet
+          cp -R "/tmp/dmg/T-Soft Test Asistani.app" /tmp/
+          node desktop/selftest.mjs https://hd.tsoft.biz ekranlar 2>&1 | tee test.log
+          echo "::notice title=Apple işlemcili Mac testi::$(uname -m)%0A$(grep -E '^(Menü|desktop|mobile|Bitti)' test.log | paste -sd'~' - | sed 's/~/%0A/g')"
+  yayin:
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dosyalar
+          merge-multiple: true
       - name: Release oluştur
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/TSoft-Test-Asistani-Kurulum-*.exe --verify-tag --title "T-Soft Test Asistanı $GITHUB_REF_NAME" --notes "Windows için: aşağıdaki .exe dosyasını indirip çalıştırın. Dosya imzasız olduğu için Windows uyarı gösterirse Ek bilgi > Yine de çalıştır deyin. Yönetici yetkisi gerekmez."
+          cat > notlar.md <<'NOT'
+          **Mac (Apple işlemcili ve Intel):** `.dmg` dosyasını indirip açın, uygulamayı Applications klasörüne sürükleyin. Dosya imzasız olduğu için ilk açılışta macOS engeller: uyarıyı kapatın, Sistem Ayarları > Gizlilik ve Güvenlik bölümünde en alttaki "Yine de Aç" düğmesine basıp Mac şifrenizi girin. Bu işlem bir kez yapılır.
+
+          **Windows:** `.exe` dosyasını indirip çalıştırın. Windows uyarı gösterirse Ek bilgi > Yine de çalıştır deyin. Yönetici yetkisi gerekmez.
+          NOT
+          gh release create "$GITHUB_REF_NAME" dosyalar/*.exe dosyalar/*.dmg --verify-tag --title "T-Soft Test Asistanı $GITHUB_REF_NAME" --notes-file notlar.md
