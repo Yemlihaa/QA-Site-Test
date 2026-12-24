@@ -44,6 +44,8 @@ Canlı sitede (varsayılan):
 
 **Kurulum:** `TSoft-Test-Asistani-Kurulum-<sürüm>.exe` dosyasını çalıştırın. Dosya imzasız olduğu için Windows "Bilinmeyen yayımcı" uyarısı gösterebilir: "Ek bilgi" → "Yine de çalıştır". Kurulum masaüstü ve Başlat menüsü kısayolu oluşturur; yönetici yetkisi gerekmez.
 
+**Mac kurulumu:** `TSoft-Test-Asistani-Mac-<sürüm>.dmg` hem Apple işlemcili hem Intel Mac'lerde çalışır. Dosyayı açıp uygulamayı Applications klasörüne sürükleyin. Dosya imzasız olduğu için ilk açılışta macOS engeller: uyarıyı kapatın, Sistem Ayarları → Gizlilik ve Güvenlik bölümünde "Yine de Aç" düğmesine basın. Bu işlem bir kez yapılır.
+
 **Akış testi:** Site adresini girin, akışları ve ekranları seçin, "Testi başlat". Testler ayrı ve görünmez bir tarayıcı penceresinde çalışır; "Test penceresini de göster" ile izlenebilir. Test sürerken ilerleme ekranı yüzdeyi, o anki adımı, masaüstü mü mobil mi test edildiğini ve mağazanın son görüntüsünü gösterir. Mobil test 390 × 844 ekranda, dokunmatik ve telefon tarayıcı kimliğiyle çalışır. Rapor bitince açılır.
 
 **v5 → OS2 geçişi:**
@@ -51,9 +53,9 @@ Canlı sitede (varsayılan):
 2. Geçişten sonra görüntüyü seçip yeni OS2 adresiyle "Karşılaştır". Her eski URL yeni sitede denenir: aynı adreste mi, 301 ile mi yönleniyor, geçici (302) mi, 404 mü, ana sayfaya mı atılıyor. Title, description, H1, canonical ve noindex farkları listelenir.
 3. Kaybolan URL'ler için yeni sitedeki adreslerden kelime benzerliğiyle bir "önerilen yeni adres" çıkarılır. Liste CSV olarak (Excel'de açılır) kaydedilebilir. Öneriler 301 tanımlamadan önce kontrol edilmelidir.
 
-**Raporlar** sekmesinde tüm raporlar listelenir: Aç, PDF, CSV, Klasör. Veriler `%APPDATA%\T-Soft Test Asistani\veri` altında tutulur; test üyesi şifresi Windows şifrelemesiyle (DPAPI) saklanır.
+**Raporlar** sekmesinde tüm raporlar listelenir: Aç, PDF, CSV, Klasör. Veriler `%APPDATA%\T-Soft Test Asistani\veri` altında tutulur; test üyesi şifresi Windows şifrelemesiyle (DPAPI) saklanır. Mac'te veriler `~/Library/Application Support` altında, şifre Anahtar Zinciri ile korunur.
 
-**Geliştirme:** `npm start` uygulamayı açar, `npm run test:desktop` uçtan uca testi çalıştırır, `npm run dist:win` kurulum dosyasını `dist/` içine üretir. Not: proje yolu çok uzunsa (260 karakteri aşıyorsa) NSIS paketlemesi başarısız olur; projeyi kısa bir yola kopyalayıp orada paketleyin.
+**Geliştirme:** `npm start` uygulamayı açar, `npm run test:desktop` uçtan uca testi çalıştırır, `npm run dist:win` kurulum dosyasını `dist/` içine üretir (Mac için, yalnızca Mac bilgisayarda: `npm run dist:mac`). Not: proje yolu çok uzunsa (260 karakteri aşıyorsa) NSIS paketlemesi başarısız olur; projeyi kısa bir yola kopyalayıp orada paketleyin.
 
 ## Chrome eklentisi
 

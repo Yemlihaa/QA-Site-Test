@@ -9,7 +9,8 @@ const only = process.env.ONLY || 'flow,migrate';
 const flows = (process.env.FLOWS || 'misafir').split(',');
 if (shots) mkdirSync(shots, { recursive: true });
 const userData = mkdtempSync(join(tmpdir(), 'qa-desk-'));
-const app = await electron.launch({ args: ['.', `--user-data-dir=${userData}`], env: { ...process.env, QA_USER_DATA: userData } });
+const packaged = process.env.QA_APP;
+const app = await electron.launch({ ...(packaged ? { executablePath: packaged } : {}), args: [...(packaged ? [] : ['.']), `--user-data-dir=${userData}`], env: { ...process.env, QA_USER_DATA: userData } });
 const fail = (m) => { console.log(`HATA: ${m}`); process.exitCode = 1; };
 
 try {
@@ -21,6 +22,11 @@ try {
   const ended = (timeout) => w.waitForFunction(() => !document.querySelector('#after').hidden && document.querySelector('#stop').hidden, null, { timeout });
   await w.waitForSelector('#flows input');
   await shot('1-form');
+  if (process.platform === 'darwin') {
+    const roles = await app.evaluate(({ Menu }) => (Menu.getApplicationMenu()?.items || []).flatMap((i) => i.submenu?.items || []).map((i) => i.role));
+    console.log('Menü:', roles.filter(Boolean).join(' '));
+    if (!['copy', 'paste', 'cut', 'selectall'].every((r) => roles.includes(r))) fail('Kopyala/yapıştır menüsü eksik');
+  }
 
   if (only.includes('migrate')) {
     await w.click('[data-tab=migrate]');

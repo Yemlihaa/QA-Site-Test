@@ -1,4 +1,4 @@
-:root{--ink:#10203a;--mute:#58677f;--line:#d5dce6;--bg:#eef1f5;--desk:#1d4ed8;--mob:#ffc21a;--ok:#12805c;--fail:#d3222a;--sign:Bahnschrift,"Segoe UI Variable Display","Segoe UI",sans-serif}
+:root{--ink:#10203a;--mute:#58677f;--line:#d5dce6;--bg:#eef1f5;--desk:#1d4ed8;--mob:#ffc21a;--ok:#12805c;--fail:#d3222a;--sign:Bahnschrift,"DIN Alternate","Segoe UI Variable Display","Segoe UI",sans-serif}
 *{box-sizing:border-box}html,body{height:100%}[hidden]{display:none!important}.defs{position:absolute}
 body{margin:0;font:14.5px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:216px minmax(0,1fr)}
 svg{fill:none;stroke:currentColor;stroke-width:2}

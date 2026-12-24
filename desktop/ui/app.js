@@ -215,7 +215,7 @@ async function loadReports() {
 (async () => {
   const meta = await window.qa.meta();
   $('ver').textContent = `sürüm ${meta.version}`;
-  $('encNote').textContent = meta.encryption ? 'Şifre bu bilgisayarda Windows şifrelemesiyle saklanır.' : 'Bu bilgisayarda şifreleme yok; şifre kaydedilmez.';
+  $('encNote').textContent = meta.encryption ? `Şifre bu bilgisayarda ${meta.mac ? 'macOS' : 'Windows'} şifrelemesiyle saklanır.` : 'Bu bilgisayarda şifreleme yok; şifre kaydedilmez.';
   $('flows').replaceChildren(...Object.entries(meta.flows).map(([k, f]) => el('label', { class: 'pick' }, el('input', { type: 'checkbox', name: 'flow', value: k, checked: true }), el('b', {}, f), el('small', {}, FLOW_INFO[k] || ''))));
   const s = await window.qa.getSettings();
   for (const f of FIELDS) if (s[f] != null && $(f)) $(f).value = s[f];

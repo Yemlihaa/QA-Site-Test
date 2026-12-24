@@ -74,7 +74,7 @@ async function runExclusive(kind, fn) {
   }
 }
 
-ipcMain.handle('meta', () => ({ flows: FLOWS, version: app.getVersion(), encryption: safeStorage.isEncryptionAvailable() }));
+ipcMain.handle('meta', () => ({ flows: FLOWS, version: app.getVersion(), encryption: safeStorage.isEncryptionAvailable(), mac: process.platform === 'darwin' }));
 
 ipcMain.handle('settings:get', async () => {
   const s = await readJson(P.settings(), {});
@@ -197,7 +197,7 @@ app.on('second-instance', () => { if (main) { if (main.isMinimized()) main.resto
 app.on('web-contents-created', (_e, wc) => wc.on('will-attach-webview', (ev) => ev.preventDefault()));
 
 app.whenReady().then(() => {
-  Menu.setApplicationMenu(null);
+  Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null);
   main = new BrowserWindow({
     width: 1200, height: 860, backgroundColor: '#eef1f5', minWidth: 900, minHeight: 640, title: 'T-Soft Test Asistanı',
     icon: join(here, 'icon.png'),

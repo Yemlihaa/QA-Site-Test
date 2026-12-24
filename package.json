@@ -15,7 +15,8 @@
     "start": "electron .",
     "test:desktop": "node desktop/selftest.mjs",
     "dist:win": "electron-builder --win nsis",
-    "pack:ext": "node extension/pack.mjs"
+    "pack:ext": "node extension/pack.mjs",
+    "dist:mac": "electron-builder --mac dmg --universal"
   },
   "dependencies": {
     "playwright": "^1.49.0"
@@ -60,6 +61,14 @@
         "tr_TR"
       ],
       "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.developer-tools",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "TSoft-Test-Asistani-Mac-${version}.dmg"
     }
   }
 }
