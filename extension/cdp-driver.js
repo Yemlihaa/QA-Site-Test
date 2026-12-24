@@ -58,6 +58,7 @@ export class CdpDriver extends Driver {
     await this.send('Storage.clearDataForOrigin', { origin, storageTypes: 'cookies,local_storage,session_storage,indexeddb,cache_storage,service_workers' });
     await this.send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: vp.mobile ? 2 : 1, mobile: !!vp.mobile });
     await this.send('Emulation.setTouchEmulationEnabled', { enabled: !!vp.mobile, maxTouchPoints: vp.mobile ? 5 : 1 });
+    await this.send('Emulation.setUserAgentOverride', { userAgent: vp.userAgent || '', ...(vp.userAgent ? { platform: 'Android' } : {}) });
   }
 
   async _eval(expression) {

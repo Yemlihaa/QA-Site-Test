@@ -34,6 +34,7 @@ export class ElectronDriver extends Driver {
     await this.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
     await this.send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: vp.mobile ? 2 : 1, mobile: !!vp.mobile });
     await this.send('Emulation.setTouchEmulationEnabled', { enabled: !!vp.mobile, maxTouchPoints: vp.mobile ? 5 : 1 });
+    if (vp.userAgent) await this.send('Emulation.setUserAgentOverride', { userAgent: vp.userAgent, platform: 'Android', acceptLanguage: 'tr-TR,tr' });
   }
 
   async close() {

@@ -4,21 +4,18 @@ import { login, logout } from './flows/login.js';
 import { register, loginMethods, accountEdit } from './flows/account.js';
 import { cart, coupon, clearCart } from './flows/cart.js';
 import { checkout } from './flows/checkout.js';
+import { LEG_NAMES, VIEWPORT_NAMES } from './labels.js';
 
-export const FLOWS = {
-  kayit: 'Üye kayıt',
-  'giris-yontemleri': 'Giriş yöntemleri',
-  hesap: 'Hesap düzenleme',
-  uye: 'Üye alışverişi',
-  misafir: 'Misafir alışverişi',
-};
+export const FLOWS = LEG_NAMES;
+
+const MOBILE_UA = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36';
 
 export const VIEWPORTS = {
   desktop: { width: 1440, height: 900, mobile: false },
-  mobile: { width: 390, height: 844, mobile: true },
+  mobile: { width: 390, height: 844, mobile: true, userAgent: MOBILE_UA },
 };
 
-export async function runSite({ d, profile, settings, site, flows, viewport, onStep, onProgress }) {
+export async function runSite({ d, profile, settings, site, flows, viewport, onStep, onProgress, onLegStart, onStepStart, onLegEnd }) {
   const live = settings.environment !== 'test';
   d.baseUrl = site.baseUrl;
   d.live = live;
@@ -33,16 +30,17 @@ export async function runSite({ d, profile, settings, site, flows, viewport, onS
   };
   const steps = [];
   for (const flow of flows) {
-    onProgress?.(`${site.label} · ${viewport} · ${FLOWS[flow] || flow}`);
+    onProgress?.(`${site.label} · ${VIEWPORT_NAMES[viewport] || viewport} · ${FLOWS[flow] || flow}`);
+    onLegStart?.({ site: site.key, viewport, leg: flow });
     await d.resetSession(VIEWPORTS[viewport]);
     d.blockMode = live ? 'order' : null;
-    const rec = new Recorder(d, { site: site.key, viewport }, onStep);
+    const rec = new Recorder(d, { site: site.key, viewport, leg: flow }, onStep, onStepStart);
     const ctx = { d, p: profile, settings, rec, loggedIn: false };
     if (flow === 'kayit') await register(ctx);
     else if (flow === 'giris-yontemleri') await loginMethods(ctx);
     else if (flow === 'hesap') { await login(ctx); await accountEdit(ctx); await logout(ctx); }
     else if (flow === 'uye' || flow === 'misafir') {
-      if (flow === 'uye') { await login(ctx); if (!ctx.loggedIn) { steps.push(...rec.steps); continue; } }
+      if (flow === 'uye') { await login(ctx); if (!ctx.loggedIn) { steps.push(...rec.steps); onLegEnd?.(); continue; } }
       await cart(ctx);
       await coupon(ctx);
       await checkout(ctx, { guest: flow === 'misafir' });
@@ -50,6 +48,7 @@ export async function runSite({ d, profile, settings, site, flows, viewport, onS
       await logout(ctx);
     }
     steps.push(...rec.steps);
+    onLegEnd?.();
   }
   return steps;
 }

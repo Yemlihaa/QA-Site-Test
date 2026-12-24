@@ -51,6 +51,7 @@ export class Driver {
     const end = Date.now() + timeout;
     let last;
     while (Date.now() < end) {
+      if (this.cancelled) throw new Error('Test kullanıcı tarafından durduruldu');
       try { last = await fn(); if (last) return last; } catch {}
       await sleep(every);
     }

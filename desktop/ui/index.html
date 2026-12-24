@@ -7,88 +7,114 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header>
-  <img src="../icon.png" alt="" width="28" height="28">
-  <div><b>T-Soft Test Asistanı</b><small id="ver"></small></div>
+<svg width="0" height="0" aria-hidden="true" class="defs">
+  <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</svg>
+<aside>
+  <div class="brand"><img src="../icon.png" alt="" width="36" height="36"><div><b>Test Asistanı</b><small id="ver"></small></div></div>
   <nav>
     <button class="tab active" data-tab="flow">Akış testi</button>
     <button class="tab" data-tab="migrate">v5 → OS2 geçişi</button>
     <button class="tab" data-tab="reports">Raporlar</button>
+    <button class="tab live" data-tab="run" id="runTab" hidden><span id="runTabText">Süren test</span><b id="runTabPct"></b></button>
   </nav>
-</header>
-<div class="wrap">
+  <p class="promise">Canlı mağazada test, sipariş onayından önce durur.</p>
+</aside>
 <main>
   <section id="flow" class="pane active">
-    <h2>Akış testi</h2>
-    <p class="mute">OS2 ve v5 mağazalarında üyelik, sepet, kupon ve sipariş adımlarını gerçek tarayıcıda dener. Platform otomatik tanınır.</p>
-    <div class="row">
-      <label><input type="radio" name="mode" value="single" checked> Tek site</label>
-      <label><input type="radio" name="mode" value="compare"> v5 → OS2 akış karşılaştırması</label>
+    <h1>Mağazayı test et</h1>
+    <p class="mute">Üyelik, sepet ve sipariş adımlarını müşteri gibi dener. Mağazanın OS2 mi v5 mi olduğunu kendisi anlar.</p>
+
+    <div class="block">
+      <div class="seg" role="radiogroup" aria-label="Test türü">
+        <label><input type="radio" name="mode" value="single" checked><span>Tek mağaza</span></label>
+        <label><input type="radio" name="mode" value="compare"><span>v5 ile OS2'yi karşılaştır</span></label>
+      </div>
+      <div class="urls">
+        <label class="f only-compare">Eski (v5) mağaza adresi<input id="oldUrl" class="big" type="url" placeholder="https://eski-magaza.com"></label>
+        <label class="f"><span class="only-single">Mağaza adresi</span><span class="only-compare">Yeni (OS2) mağaza adresi</span><input id="newUrl" class="big" type="url" placeholder="https://magaza.com"></label>
+      </div>
     </div>
-    <label class="f only-compare">Eski (v5) site adresi<input id="oldUrl" type="url" placeholder="https://eski-magaza.com"></label>
-    <label class="f"><span class="only-single">Site adresi (OS2 veya v5)</span><span class="only-compare">Yeni (OS2) site adresi</span><input id="newUrl" type="url" placeholder="https://magaza.com"></label>
-    <fieldset>
-      <legend>Akışlar</legend>
-      <div id="flows" class="grid"></div>
-    </fieldset>
-    <fieldset>
-      <legend>Ekranlar</legend>
-      <div class="row"><label><input type="checkbox" name="vp" value="desktop" checked> Masaüstü</label><label><input type="checkbox" name="vp" value="mobile" checked> Mobil</label></div>
-    </fieldset>
-    <details>
-      <summary>Test ürünleri ve test verileri</summary>
-      <label class="row"><input id="autoProducts" type="checkbox" checked> Test ürünlerini otomatik bul</label>
+
+    <h2>Hangi ekranda?</h2>
+    <div class="screens">
+      <label class="screen desktop"><input type="checkbox" name="vp" value="desktop" checked><svg><use href="#i-desktop"/></svg><span><b>Masaüstü</b><small>1440 × 900 bilgisayar ekranı</small></span><i class="tick"><svg><use href="#i-check"/></svg></i></label>
+      <label class="screen mobile"><input type="checkbox" name="vp" value="mobile" checked><svg><use href="#i-mobile"/></svg><span><b>Mobil</b><small>390 × 844 telefon ekranı</small></span><i class="tick"><svg><use href="#i-check"/></svg></i></label>
+    </div>
+
+    <h2>Neler denensin?</h2>
+    <div id="flows" class="picks"></div>
+
+    <details class="block">
+      <summary>Test verileri <small>ürün, üye, kupon</small></summary>
+      <label class="line"><input id="autoProducts" type="checkbox" checked> Test ürünlerini otomatik bul</label>
       <div id="productInputs" class="grid3">
-        <label class="f">Alt ürünsüz<input id="pSimple" placeholder="/urun-a"></label>
-        <label class="f">Alt ürünlü<input id="pVariant" placeholder="/urun-b"></label>
-        <label class="f">Kampanyalı<input id="pCampaign" placeholder="/urun-c"></label>
+        <label class="f">Seçeneksiz ürün<input id="pSimple" placeholder="/urun-a"></label>
+        <label class="f">Seçenekli ürün<input id="pVariant" placeholder="/urun-b"></label>
+        <label class="f">Kampanyalı ürün<input id="pCampaign" placeholder="/urun-c"></label>
       </div>
       <div class="grid3">
         <label class="f">Test üyesi e-posta<input id="email" type="email" autocomplete="off"></label>
         <label class="f">Test üyesi şifre<input id="password" type="password" autocomplete="off"></label>
         <label class="f">Test kupon kodu<input id="coupon" autocomplete="off"></label>
       </div>
-      <label class="f">Test TC kimlik no (yalnızca test amaçlı verilen numara)<input id="identity" inputmode="numeric" maxlength="11" autocomplete="off"></label>
-      <small class="mute" id="encNote"></small>
+      <label class="f half">Test TC kimlik no<input id="identity" inputmode="numeric" maxlength="11" autocomplete="off"></label>
+      <p class="mute">Yalnızca test amaçlı bilgiler girin. <span id="encNote"></span></p>
     </details>
-    <fieldset class="warn">
-      <legend>Güvenlik</legend>
-      <label class="row"><input id="testEnv" type="checkbox"> Bu site bir test ortamı (sipariş onayı ve kayıt gönderimi serbest)</label>
+
+    <details class="block">
+      <summary>Güvenlik ve görünüm <small id="envNote">canlı mağaza</small></summary>
+      <label class="line"><input id="testEnv" type="checkbox"> Bu site bir test ortamı (sipariş onayı ve kayıt gönderimi serbest)</label>
       <p class="mute">İşaretli değilse site canlı kabul edilir: sipariş onaylanmaz, kayıt gönderilmez, şifre değiştirilmez, hesap değişiklikleri geri alınır.</p>
-      <label class="row"><input id="showWindow" type="checkbox"> Test penceresini göster</label>
-    </fieldset>
-    <div class="actions"><button id="startFlow" class="primary">Testi başlat</button></div>
+      <label class="line"><input id="showWindow" type="checkbox"> Test penceresini de göster</label>
+    </details>
+
+    <div class="go"><span id="plan"></span><button id="startFlow" class="primary">Testi başlat</button></div>
+  </section>
+
+  <section id="run" class="pane">
+    <div id="sign" class="sign">
+      <div class="where"><svg id="signIcon"><use href="#i-desktop"/></svg><div><h1 id="signTitle">Hazırlanıyor</h1><p id="signSub"></p></div><strong id="signPct">%0</strong></div>
+      <div class="meter" id="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Test ilerlemesi"><i id="meterFill"></i></div>
+      <div class="foot"><span id="phase">Hazır</span><span id="clock"></span><button id="stop" hidden>Durdur</button></div>
+    </div>
+    <div id="after" class="after" hidden><button id="openLast" class="primary">Raporu aç</button><button id="again">Yeni test</button></div>
+    <div id="lines" class="lines"></div>
+    <div id="stage" class="stage">
+      <div><h2 id="stepsTitle">Adımlar</h2><ol id="steps" class="steps"></ol></div>
+      <figure id="device" class="device desktop"><div class="glass"><img id="shot" alt="" hidden><span id="shotWait">İlk adım bitince mağazanın görüntüsü burada görünür.</span></div><figcaption id="shotCap"></figcaption></figure>
+    </div>
+    <details class="block logbox"><summary>Ayrıntılı günlük</summary><pre id="log"></pre></details>
   </section>
 
   <section id="migrate" class="pane">
-    <h2>v5 → OS2 geçişi</h2>
-    <p class="mute">Geçişten önce v5 sitesinin anlık görüntüsünü alın: tüm URL'ler, title, description, H1 ve canonical kaydedilir. Geçişten sonra yeni sitede her eski URL'nin açılıp açılmadığı, 301 ile doğru yere gidip gitmediği ve SEO alanlarındaki farklar raporlanır.</p>
-    <div class="card">
-      <h3>1. Anlık görüntü al (geçişten önce)</h3>
+    <h1>v5'ten OS2'ye geçiş</h1>
+    <p class="mute">Eski sitedeki hiçbir adresin ve SEO bilgisinin kaybolmadığını kontrol eder. İki adımdır: biri geçişten önce, biri sonra.</p>
+    <div class="block step1">
+      <h2>1. Geçişten önce eski siteyi kaydet</h2>
+      <p class="mute">Bütün sayfa adresleri, başlıklar, açıklamalar, H1 ve canonical bilgileri kaydedilir.</p>
       <div class="grid2">
         <label class="f">v5 site adresi<input id="snapUrl" type="url" placeholder="https://magaza.com"></label>
-        <label class="f">En çok URL<input id="snapLimit" type="number" min="10" max="20000" value="1000"></label>
+        <label class="f">En çok kaç adres<input id="snapLimit" type="number" min="10" max="20000" value="1000"></label>
       </div>
-      <div class="actions"><button id="takeSnap" class="primary">Anlık görüntü al</button></div>
+      <button id="takeSnap" class="primary">Eski siteyi kaydet</button>
     </div>
-    <div class="card">
-      <h3>2. Yeni siteyle karşılaştır (geçişten sonra)</h3>
-      <label class="f">Anlık görüntü<select id="snapSel"></select></label>
+    <div class="block">
+      <h2>2. Geçişten sonra yeni siteyle karşılaştır</h2>
+      <p class="mute">Her eski adresin açıldığı, 301 ile doğru yere gittiği ve SEO bilgilerinin korunduğu kontrol edilir.</p>
+      <label class="f">Kayıtlı eski site<select id="snapSel"></select></label>
       <label class="f">Yeni (OS2) site adresi<input id="cmpUrl" type="url" placeholder="https://magaza.com"></label>
-      <div class="actions"><button id="compareSnap" class="primary">Karşılaştır</button><button id="delSnap">Görüntüyü sil</button></div>
+      <div class="btns"><button id="compareSnap" class="primary">Karşılaştır</button><button id="delSnap">Kaydı sil</button></div>
     </div>
   </section>
 
   <section id="reports" class="pane">
-    <h2>Raporlar</h2>
+    <h1>Raporlar</h1>
     <div id="reportList"></div>
   </section>
 </main>
-<aside>
-  <div class="status"><b id="phase">Hazır</b><button id="stop" hidden>Durdur</button></div>
-  <pre id="log"></pre>
-</aside>
-</div>
 <script src="app.js"></script>
 </body>
 </html>

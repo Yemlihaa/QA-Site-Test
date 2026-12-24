@@ -19,13 +19,15 @@ const P = {
 let main = null;
 let job = null;
 let log = [];
+let progress = null;
 
 const readJson = async (f, def) => { try { return JSON.parse(await readFile(f, 'utf8')); } catch { return def; } };
 const writeJson = async (f, v) => { await mkdir(dirname(f), { recursive: true }); await writeFile(f, JSON.stringify(v, null, 2)); };
 const send = (ch, v) => { if (main && !main.isDestroyed()) main.webContents.send(ch, v); };
 const status = (patch) => {
   if (patch.line) { log = [...log, patch.line].slice(-400); delete patch.line; }
-  send('status', { running: !!job, kind: job?.kind || null, log, ...patch });
+  if ('progress' in patch) progress = patch.progress;
+  send('status', { running: !!job, kind: job?.kind || null, startedAt: job?.startedAt || null, log, progress, ...patch });
 };
 const safeOrigin = (v) => { try { const u = new URL(v); return /^https?:$/.test(u.protocol) ? u.origin : null; } catch { return null; } };
 
@@ -37,7 +39,7 @@ async function saveReport({ kind, title, html, json, csv, summary }) {
   await writeJson(join(dir, 'rapor.json'), json);
   if (csv) await writeFile(join(dir, 'gecis.csv'), csv);
   const idx = await readJson(join(P.reports(), 'liste.json'), []);
-  idx.unshift({ id, kind, title, at: new Date().toISOString(), summary, csv: !!csv });
+  idx.unshift({ id, kind, title, at: new Date().toISOString(), summary, viewports: json.meta?.viewports, csv: !!csv });
   await writeJson(join(P.reports(), 'liste.json'), idx.slice(0, 200));
   return id;
 }
@@ -45,7 +47,7 @@ async function saveReport({ kind, title, html, json, csv, summary }) {
 function openReport(id) {
   const file = join(P.reports(), id, 'rapor.html');
   if (!existsSync(file)) return false;
-  const w = new BrowserWindow({ width: 1300, height: 900, title: 'Rapor', autoHideMenuBar: true, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } });
+  const w = new BrowserWindow({ width: 1300, height: 900, backgroundColor: '#eef1f5', title: 'Rapor', autoHideMenuBar: true, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } });
   w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   w.webContents.on('will-navigate', (e) => e.preventDefault());
   w.loadFile(file);
@@ -54,15 +56,16 @@ function openReport(id) {
 
 async function runExclusive(kind, fn) {
   if (job) throw new Error('Zaten çalışan bir iş var');
-  job = { kind, cancelled: false, driver: null };
+  job = { kind, cancelled: false, driver: null, startedAt: Date.now() };
   log = [];
-  status({ phase: 'Başlıyor…', error: null, reportId: null });
+  status({ progress: null, summary: null, started: true, phase: 'Başlıyor…', error: null, reportId: null });
+  const j = job;
   try {
-    const r = await fn(job);
-    status({ phase: null, reportId: r?.reportId || null });
+    const r = await fn(j);
+    status({ phase: null, reportId: r?.reportId || null, summary: r?.summary || null, finished: true });
     return r;
   } catch (e) {
-    status({ phase: null, error: String(e.message || e), line: `Hata: ${e.message || e}` });
+    status({ phase: null, error: j.cancelled ? null : String(e.message || e), cancelled: j.cancelled, finished: true, line: `Hata: ${e.message || e}` });
     throw e;
   } finally {
     await job?.driver?.close().catch(() => {});
@@ -97,7 +100,7 @@ ipcMain.handle('flow:start', async (_e, cfg) => {
   return runExclusive('akis', async (j) => {
     const d = new ElectronDriver({ show: !!cfg.showWindow });
     j.driver = d;
-    const r = await runFlowJob(cfg, d, (line) => status({ line }), (phase) => status({ phase }));
+    const r = await runFlowJob(cfg, d, (line) => status({ line }), (phase) => status({ phase }), { onProgress: (p) => status({ progress: p }), onShot: (s) => send('shot', s) });
     const s = r.summary;
     status({ line: `Bitti: ${s.ok} geçti · ${s.fail} hata · ${s.stopped} güvenlik durdu · ${s.skipped} atlandı · ${s.issues} bulgu` });
     const json = { meta: r.meta, rows: r.rows.map((x) => ({ ...x, old: x.old && { ...x.old, screenshot: undefined }, new: x.new && { ...x.new, screenshot: undefined } })) };
@@ -132,12 +135,12 @@ ipcMain.handle('snapshot:take', async (_e, { url, limit }) => {
   const max = Math.min(Math.max(Number(limit) || 500, 10), 20000);
   return runExclusive('goruntu', async (j) => {
     status({ line: `▶ Anlık görüntü: ${origin} (en çok ${max} URL)`, phase: 'Site haritası okunuyor…' });
-    const snap = await takeSnapshot(origin, fetch, { limit: max, isCancelled: () => j.cancelled, onProgress: (a, b) => status({ phase: `Sayfa inceleniyor ${a}/${b}` }) });
+    const snap = await takeSnapshot(origin, fetch, { limit: max, isCancelled: () => j.cancelled, onProgress: (a, b) => status({ phase: `Sayfa inceleniyor ${a}/${b}`, progress: { percent: Math.round((a / Math.max(b, 1)) * 100), done: a, total: b } }) });
     const id = `${new URL(origin).host}-${Date.now()}`;
     await writeJson(join(P.snapshots(), `${id}.json`), snap);
     const ok = snap.pages.filter((p) => p.status === 200).length;
     status({ line: `Bitti: ${snap.pages.length} URL kaydedildi (${ok} tanesi 200) · kaynak: ${snap.source === 'crawl' ? 'link taraması' : 'site haritası'}` });
-    return { id, pages: snap.pages.length };
+    return { id, pages: snap.pages.length, summary: { pages: snap.pages.length, ok } };
   });
 });
 
@@ -155,7 +158,7 @@ ipcMain.handle('migration:compare', async (_e, { snapshotId, newUrl }) => {
   if (!snap) throw new Error('Anlık görüntü bulunamadı');
   return runExclusive('gecis', async (j) => {
     status({ line: `▶ Karşılaştırma: ${snap.origin} → ${origin}`, phase: 'Yeni sitenin adresleri toplanıyor…' });
-    const cmp = await compareSnapshot(snap, origin, fetch, { isCancelled: () => j.cancelled, onProgress: (a, b) => status({ phase: `URL kontrol ediliyor ${a}/${b}` }) });
+    const cmp = await compareSnapshot(snap, origin, fetch, { isCancelled: () => j.cancelled, onProgress: (a, b) => status({ phase: `URL kontrol ediliyor ${a}/${b}`, progress: { percent: Math.round((a / Math.max(b, 1)) * 100), done: a, total: b } }) });
     const s = migrationSummary(cmp);
     status({ line: `Bitti: ${s.missing + s['redirect-broken'] + s.error} kaybolan · ${s['redirect-temp']} geçici yönlendirme · ${s.seo} SEO farkı · ${s.total} URL` });
     const reportId = await saveReport({ kind: 'gecis', title: `${snap.origin} → ${origin}`, html: buildMigrationReport(cmp), json: cmp, csv: toCsv(cmp), summary: s });
@@ -196,7 +199,7 @@ app.on('web-contents-created', (_e, wc) => wc.on('will-attach-webview', (ev) => 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   main = new BrowserWindow({
-    width: 1100, height: 820, minWidth: 900, minHeight: 640, title: 'T-Soft Test Asistanı',
+    width: 1200, height: 860, backgroundColor: '#eef1f5', minWidth: 900, minHeight: 640, title: 'T-Soft Test Asistanı',
     icon: join(here, 'icon.png'),
     webPreferences: { preload: join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });

@@ -18,7 +18,7 @@ export async function discoverProducts(d, profile, { maxCategories = 6, maxProdu
   }
   const candidates = [];
   for (const [i, l] of links.slice(0, maxProducts).entries()) {
-    onProgress?.(`Ürün inceleniyor ${i + 1}/${Math.min(links.length, maxProducts)}`);
+    onProgress?.(`Ürün inceleniyor ${i + 1}/${Math.min(links.length, maxProducts)}`, i + 1, Math.min(links.length, maxProducts));
     await d.goto(l);
     const info = await d.q('productInfo', null, ds);
     candidates.push({ path: l, ...info });

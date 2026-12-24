@@ -12,7 +12,7 @@ export class PlaywrightDriver extends Driver {
     await this.ctx?.close().catch(() => {});
     this.ctx = await this.browser.newContext({
       viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.mobile, hasTouch: !!vp.mobile,
-      deviceScaleFactor: vp.mobile ? 2 : 1, locale: 'tr-TR',
+      deviceScaleFactor: vp.mobile ? 2 : 1, locale: 'tr-TR', ...(vp.userAgent ? { userAgent: vp.userAgent } : {}),
     });
     this.page = await this.ctx.newPage();
     this.page.on('console', (m) => { if (m.type() === 'error') this.emit('console', m.text()); });

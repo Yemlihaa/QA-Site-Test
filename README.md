@@ -44,7 +44,7 @@ Canlı sitede (varsayılan):
 
 **Kurulum:** `TSoft-Test-Asistani-Kurulum-<sürüm>.exe` dosyasını çalıştırın. Dosya imzasız olduğu için Windows "Bilinmeyen yayımcı" uyarısı gösterebilir: "Ek bilgi" → "Yine de çalıştır". Kurulum masaüstü ve Başlat menüsü kısayolu oluşturur; yönetici yetkisi gerekmez.
 
-**Akış testi:** Site adresini girin, akışları ve ekranları seçin, "Testi başlat". Testler ayrı ve görünmez bir tarayıcı penceresinde çalışır; "Test penceresini göster" ile izlenebilir. Rapor bitince açılır.
+**Akış testi:** Site adresini girin, akışları ve ekranları seçin, "Testi başlat". Testler ayrı ve görünmez bir tarayıcı penceresinde çalışır; "Test penceresini de göster" ile izlenebilir. Test sürerken ilerleme ekranı yüzdeyi, o anki adımı, masaüstü mü mobil mi test edildiğini ve mağazanın son görüntüsünü gösterir. Mobil test 390 × 844 ekranda, dokunmatik ve telefon tarayıcı kimliğiyle çalışır. Rapor bitince açılır.
 
 **v5 → OS2 geçişi:**
 1. Geçişten önce "Anlık görüntü al": v5 sitesinin site haritasındaki (yoksa link taramasıyla bulunan) tüm URL'leri için durum kodu, title, description, H1, canonical ve robots kaydedilir. v5 kapandıktan sonra da karşılaştırma yapılabilsin diye bu adım geçişten önce yapılmalıdır.

@@ -1,4 +1,6 @@
-const key = (r) => `${r.viewport}|${r.flow}|${r.name}`;
+import { DATA_NAMES } from './labels.js';
+
+const key = (r) => `${r.viewport}|${r.leg || ''}|${r.flow}|${r.name}`;
 const NUM = ['cartSubtotal', 'cartDiscount', 'cartTotal', 'orderTotal', 'discount'];
 const CNT = ['items', 'shippingOptions', 'agreements', 'errors'];
 
@@ -18,12 +20,12 @@ function row(o, n) {
   if (n?.consoleErrors?.length) issues.push(`Konsol hatası: ${n.consoleErrors.length}`);
   if (n?.networkErrors?.length) issues.push(`Ağ hatası: ${n.networkErrors.length}`);
   if (o && n) {
-    for (const k of NUM) { const a = o.data?.[k], c = n.data?.[k]; if (a != null && c != null && Math.abs(a - c) > 0.01) issues.push(`${k}: ${a} → ${c}`); }
-    for (const k of CNT) { const a = o.data?.[k], c = n.data?.[k]; if (a != null && c != null && a !== c) issues.push(`${k}: ${a} → ${c}`); }
+    for (const k of NUM) { const a = o.data?.[k], c = n.data?.[k]; if (a != null && c != null && Math.abs(a - c) > 0.01) issues.push(`${DATA_NAMES[k] || k}: ${a} → ${c}`); }
+    for (const k of CNT) { const a = o.data?.[k], c = n.data?.[k]; if (a != null && c != null && a !== c) issues.push(`${DATA_NAMES[k] || k}: ${a} → ${c}`); }
     const am = o.data?.methods, bm = n.data?.methods;
     if (am && bm) { const miss = am.filter((m) => !bm.includes(m)); if (miss.length) issues.push(`Yeni sitede olmayan ödeme yöntemi: ${miss.join(', ')}`); }
   }
-  return { viewport: b.viewport, flow: b.flow, name: b.name, old: o || null, new: n || null, issues };
+  return { viewport: b.viewport, leg: b.leg || null, flow: b.flow, name: b.name, old: o || null, new: n || null, issues };
 }
 
 export function summarize(rows) {

@@ -17,5 +17,6 @@ contextBridge.exposeInMainWorld('qa', {
   showReportFolder: call('report:folder'),
   saveReportPdf: call('report:pdf'),
   saveReportCsv: call('report:csv'),
+  onShot: (fn) => { ipcRenderer.on('shot', (_e, s) => fn(s)); },
   onStatus: (fn) => { ipcRenderer.on('status', (_e, s) => fn(s)); },
 });
